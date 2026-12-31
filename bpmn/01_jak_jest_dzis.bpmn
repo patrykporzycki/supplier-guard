@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_D1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collab_D1">
+    <bpmn:participant id="Pool_D1" name="Proces zmiany rachunku dostawcy" processRef="Proc_D1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_D1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_D1">
+      <bpmn:lane id="Lane_D1_0" name="Zakupy">
+        <bpmn:flowNodeRef>Start_Mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Excel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Dzwoni</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Dzwoni</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Przekaz</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_D1_1" name="Księgowość">
+        <bpmn:flowNodeRef>Task_Wpisz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Zmieniono</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Mail" name="Mail od dostawcy">
+      <bpmn:outgoing>Flow_a</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Start_Mail" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Excel" name="Zapisanie numeru w Excelu">
+      <bpmn:incoming>Flow_a</bpmn:incoming>
+      <bpmn:outgoing>Flow_b</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Dzwoni" name="Zadzwonić do dostawcy?">
+      <bpmn:incoming>Flow_b</bpmn:incoming>
+      <bpmn:outgoing>Flow_tak</bpmn:outgoing>
+      <bpmn:outgoing>Flow_nie</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Dzwoni" name="Zadzwonienie na numer z maila">
+      <bpmn:incoming>Flow_tak</bpmn:incoming>
+      <bpmn:outgoing>Flow_c</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Merge">
+      <bpmn:incoming>Flow_nie</bpmn:incoming>
+      <bpmn:incoming>Flow_c</bpmn:incoming>
+      <bpmn:outgoing>Flow_m</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Przekaz" name="Przekazanie maila księgowości">
+      <bpmn:incoming>Flow_m</bpmn:incoming>
+      <bpmn:outgoing>Flow_d</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Wpisz" name="Wpisanie numeru do systemu">
+      <bpmn:incoming>Flow_d</bpmn:incoming>
+      <bpmn:outgoing>Flow_e</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Zmieniono" name="Konto zmienione">
+      <bpmn:incoming>Flow_e</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:textAnnotation id="Note_1"><bpmn:text>Ryzyko 1: numer z maila może być od oszusta, a wynik rozmowy nikt nie sprawdza</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_2"><bpmn:text>Ryzyko 2: zmiany nie weryfikuje druga osoba</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_3"><bpmn:text>Ryzyko 3: brak śladu, kto i dlaczego zmienił numer</bpmn:text></bpmn:textAnnotation>
+    <bpmn:sequenceFlow id="Flow_a" sourceRef="Start_Mail" targetRef="Task_Excel" />
+    <bpmn:sequenceFlow id="Flow_b" sourceRef="Task_Excel" targetRef="Gw_Dzwoni" />
+    <bpmn:sequenceFlow id="Flow_tak" name="tak" sourceRef="Gw_Dzwoni" targetRef="Task_Dzwoni" />
+    <bpmn:sequenceFlow id="Flow_nie" name="nie" sourceRef="Gw_Dzwoni" targetRef="Gw_Merge" />
+    <bpmn:sequenceFlow id="Flow_c" sourceRef="Task_Dzwoni" targetRef="Gw_Merge" />
+    <bpmn:sequenceFlow id="Flow_m" sourceRef="Gw_Merge" targetRef="Task_Przekaz" />
+    <bpmn:sequenceFlow id="Flow_d" sourceRef="Task_Przekaz" targetRef="Task_Wpisz" />
+    <bpmn:sequenceFlow id="Flow_e" sourceRef="Task_Wpisz" targetRef="End_Zmieniono" />
+    <bpmn:association id="Assoc_0" sourceRef="Task_Dzwoni" targetRef="Note_1" />
+    <bpmn:association id="Assoc_1" sourceRef="Task_Przekaz" targetRef="Note_2" />
+    <bpmn:association id="Assoc_2" sourceRef="End_Zmieniono" targetRef="Note_3" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="DI_D1">
+    <bpmndi:BPMNPlane id="Plane_D1" bpmnElement="Collab_D1">
+      <bpmndi:BPMNShape id="Pool_D1_di" bpmnElement="Pool_D1" isHorizontal="true"><dc:Bounds x="160" y="80" width="1260" height="420" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_D1_0_di" bpmnElement="Lane_D1_0" isHorizontal="true"><dc:Bounds x="190" y="80" width="1230" height="280" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_D1_1_di" bpmnElement="Lane_D1_1" isHorizontal="true"><dc:Bounds x="190" y="360" width="1230" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Mail_di" bpmnElement="Start_Mail"><dc:Bounds x="242" y="210" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="205" y="252" width="110" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Excel_di" bpmnElement="Task_Excel"><dc:Bounds x="370" y="183" width="120" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Dzwoni_di" bpmnElement="Gw_Dzwoni" isMarkerVisible="true"><dc:Bounds x="575" y="203" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="515" y="156" width="170" height="32" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Dzwoni_di" bpmnElement="Task_Dzwoni"><dc:Bounds x="670" y="183" width="120" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Merge_di" bpmnElement="Gw_Merge" isMarkerVisible="true"><dc:Bounds x="830" y="203" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Przekaz_di" bpmnElement="Task_Przekaz"><dc:Bounds x="910" y="183" width="120" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Wpisz_di" bpmnElement="Task_Wpisz"><dc:Bounds x="1020" y="385" width="120" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Zmieniono_di" bpmnElement="End_Zmieniono"><dc:Bounds x="1202" y="412" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1160" y="452" width="120" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_1_di" bpmnElement="Note_1"><dc:Bounds x="760" y="90" width="160" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_2_di" bpmnElement="Note_2"><dc:Bounds x="1000" y="90" width="150" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_3_di" bpmnElement="Note_3"><dc:Bounds x="1270" y="233" width="150" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_a_di" bpmnElement="Flow_a"><di:waypoint x="278" y="228" /><di:waypoint x="370" y="228" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_b_di" bpmnElement="Flow_b"><di:waypoint x="490" y="228" /><di:waypoint x="575" y="228" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_tak_di" bpmnElement="Flow_tak"><di:waypoint x="625" y="228" /><di:waypoint x="670" y="228" /><bpmndi:BPMNLabel><dc:Bounds x="636" y="206" width="30" height="16" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_nie_di" bpmnElement="Flow_nie"><di:waypoint x="600" y="253" /><di:waypoint x="600" y="310" /><di:waypoint x="855" y="310" /><di:waypoint x="855" y="253" /><bpmndi:BPMNLabel><dc:Bounds x="608" y="292" width="30" height="16" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_c_di" bpmnElement="Flow_c"><di:waypoint x="790" y="228" /><di:waypoint x="830" y="228" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_m_di" bpmnElement="Flow_m"><di:waypoint x="880" y="228" /><di:waypoint x="910" y="228" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_d_di" bpmnElement="Flow_d"><di:waypoint x="970" y="273" /><di:waypoint x="970" y="430" /><di:waypoint x="1020" y="430" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_e_di" bpmnElement="Flow_e"><di:waypoint x="1140" y="430" /><di:waypoint x="1202" y="430" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_0_di" bpmnElement="Assoc_0"><di:waypoint x="730" y="183" /><di:waypoint x="730" y="125" /><di:waypoint x="760" y="125" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_1_di" bpmnElement="Assoc_1"><di:waypoint x="970" y="183" /><di:waypoint x="970" y="125" /><di:waypoint x="1000" y="125" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_2_di" bpmnElement="Assoc_2"><di:waypoint x="1220" y="412" /><di:waypoint x="1220" y="263" /><di:waypoint x="1270" y="263" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
